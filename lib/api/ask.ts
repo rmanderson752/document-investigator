@@ -21,7 +21,7 @@ export async function handleAsk(request: Request, id: string, deps: ApiDeps): Pr
     async start(controller) {
       const send = (event: unknown) => controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
       try {
-        for await (const event of answerQuestion({ sql: deps.sql, embedder: deps.embedder, client: deps.answerClient }, id, question)) {
+        for await (const event of answerQuestion({ sql: deps.sql, embedder: deps.embedder, reranker: deps.reranker, client: deps.answerClient }, id, question)) {
           send(event);
         }
       } catch (error) {

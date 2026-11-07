@@ -1,10 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { ANSWER_MAX_TOKENS, ANSWER_MODEL, EMBEDDING_MODEL, estimateTokens } from "@/lib/config";
+import { ANSWER_MAX_TOKENS, ANSWER_MODEL, EMBEDDING_MODEL, estimateTokens, RERANK_MODEL } from "@/lib/config";
 import type { Sql } from "@/lib/db/client";
 import type { Embedder } from "@/lib/embedding/voyage";
 import { IngestError } from "@/lib/ingest/errors";
+import type { Reranker } from "@/lib/retrieval/rerank";
 
 const VOYAGE_USD_PER_TOKEN = 0.06 / 1e6;
+const RERANK_USD_PER_TOKEN = 0.05 / 1e6;
 const ANSWER_INPUT_USD_PER_TOKEN = 0.1 / 1e6;
 const ANSWER_OUTPUT_USD_PER_TOKEN = 0.5 / 1e6;
 const DEFAULT_MONTHLY_USD = 5;
@@ -59,6 +61,18 @@ export async function reserveAnswer(sql: Sql, promptText: string[], limits?: Bud
 export async function settleAnswer(sql: Sql, id: string, inputTokens: number, outputTokens: number): Promise<void> {
   const actual = inputTokens * ANSWER_INPUT_USD_PER_TOKEN + outputTokens * ANSWER_OUTPUT_USD_PER_TOKEN;
   await sql`update usage_ledger set cost_usd = ${actual}, input_tokens = ${inputTokens}, output_tokens = ${outputTokens} where id = ${id}`;
+}
+
+export function withRerankBudget(reranker: Reranker, sql: Sql, limits?: BudgetLimits): Reranker {
+  return {
+    async rerank(question, documents, topK) {
+      // Voyage bills the question once per document, plus each document's own tokens.
+      const inputTokens = documents.reduce((sum, document) => sum + estimateTokens(question) + estimateTokens(document), 0);
+      const estimateUsd = inputTokens * RERANK_USD_PER_TOKEN * VOYAGE_SAFETY_FACTOR;
+      await reserveSpend(sql, { provider: "voyage", model: RERANK_MODEL, estimateUsd, inputTokens }, limits);
+      return reranker.rerank(question, documents, topK);
+    },
+  };
 }
 
 export function withBudget(embedder: Embedder, sql: Sql, limits?: BudgetLimits): Embedder {

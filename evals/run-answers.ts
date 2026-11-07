@@ -16,7 +16,7 @@ interface Canary {
 requireEnv("ANTHROPIC_API_KEY");
 mkdirSync(ANSWERS_DIR, { recursive: true });
 const fresh = process.argv.includes("--fresh");
-const { sql, embedder } = evalContext();
+const { sql, embedder, reranker } = evalContext();
 const anthropic = new Anthropic();
 const gold = loadGold();
 const canaries: Canary[] = JSON.parse(readFileSync("evals/gold/canaries.json", "utf8"));
@@ -30,7 +30,7 @@ async function answerFor(question: (typeof gold)[number]): Promise<AnswerResult>
   const path = `${ANSWERS_DIR}/${question.id}.json`;
   if (!fresh && existsSync(path)) return JSON.parse(readFileSync(path, "utf8"));
   modelCalls++;
-  for await (const event of answerQuestion({ sql, embedder, client: { stream: (r) => anthropic.messages.stream(r) } }, documentIds[question.doc], question.question)) {
+  for await (const event of answerQuestion({ sql, embedder, reranker, client: { stream: (r) => anthropic.messages.stream(r) } }, documentIds[question.doc], question.question)) {
     if (event.type === "error") throw new Error(`${question.id}: ${event.message}`);
     if (event.type === "done") {
       writeFileSync(path, JSON.stringify(event.result, null, 2));

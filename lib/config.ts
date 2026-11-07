@@ -14,6 +14,8 @@ export const VOYAGE_BASE_URL = "https://ai.mongodb.com/v1";
 export const ANSWER_MODEL = "claude-haiku-5-5";
 export const ANSWER_MAX_TOKENS = 8000;
 export const TOP_K = 8;
+export const RETRIEVAL_POOL = 50;
+export const RERANK_MODEL = "rerank-3";
 export const MAX_QUESTION_CHARS = 2000;
 export const DECLINE_MESSAGE = "This document doesn't cover that.";
 

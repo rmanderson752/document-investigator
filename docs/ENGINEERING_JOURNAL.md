@@ -156,6 +156,48 @@ These questions were drafted by the engineer after reading the passages, so the 
 - **Other measurements:** a citation landed on the gold page in 29/30. The one retrieval miss was a question whose answer sits in a table row.
 - **Sample size:** with the 30 answerable questions, noise is about ±18 points.
 
+### A larger, harder gold set
+
+Thirty questions had about ±18 points of noise, and many used the document's exact terms, which favors keyword search. So comparing retrieval methods needed a better test first. The set grew to 103 questions: 78 answerable, tagged exact, paraphrase, conceptual or real, and 25 unanswerable, including 15 near-misses that sound plausible but aren't in the document. A test checks each label against the real PDFs, and it caught mistakes, such as "AWS" matching inside "laws".
+
+Baseline retrieval results for exact vector search, with about ±11 points of noise:
+
+| Set | Questions | Recall@1 | Recall@3 | Recall@5 | Recall@8 |
+|---|---|---|---|---|---|
+| All answerable | 78 | 0.59 | 0.77 | 0.85 | 0.95 |
+| Exact terms | 36 | 0.69 | 0.83 | 0.92 | 0.97 |
+| Paraphrased | 31 | 0.39 | 0.68 | 0.74 | 0.90 |
+| Conceptual | 10 | 0.80 | 0.80 | 0.90 | 1.00 |
+
+The harder set lowered Recall@1 from 0.70 to 0.59, which is the point of having it. Top vector scores still overlap: found passages scored 0.381–0.749, and near-miss questions scored 0.415–0.639.
+
+The questions are still drafts written after reading the passages, and only one is a real user question, so these numbers may still flatter the system.
+
+### Comparing retrieval methods
+
+We measured keyword, hybrid and reranked retrieval on the 78 answerable questions before changing the product. The benchmark is `npm run eval:compare`.
+
+| Method | Recall@1 | Recall@3 | Recall@8 | Better than vector at @1 | Worse |
+|---|---|---|---|---|---|
+| Vector | 0.59 | 0.77 | 0.95 | - | - |
+| Keyword | 0.21 | 0.35 | 0.60 | 4 | 34 |
+| Hybrid (reciprocal rank fusion) | 0.45 | 0.69 | 0.83 | 8 | 19 |
+| Vector + rerank | 0.81 | 0.96 | 0.99 | 18 | 1 |
+| Hybrid + rerank | 0.82 | 0.97 | 0.97 | 18 | 0 |
+| Keyword-first fallback (threshold 0.6) | 0.24 | 0.36 | 0.60 | 4 | 31 |
+
+Reranking lifted paraphrased questions from 0.39 to 0.61 at Recall@1. Adding keywords on top of it made little difference, and hybrid without a reranker was worse than vectors alone.
+
+The keyword method was Postgres full-text search with `ts_rank_cd` and OR-ed terms, computed at query time. That isn't BM25 or learned sparse vectors, so this result applies to our implementation, not to sparse retrieval in general. Keyword scores also didn't work as a fallback trigger: no threshold on the tuning half got above 0.28 Recall@1.
+
+**Decision (project owner): vector search plus reranking.** Vector search picks 50 candidates, Voyage `rerank-3` reads each one with the question, and the top 8 go to Claude. Hybrid + rerank scored about the same but needs a keyword index, so the simpler system won. It can be revisited if real users search for exact identifiers that vectors miss entirely, because a reranker can only re-order what search found.
+
+**Failure behavior:** if the reranker fails or returns unusable results, the question is still answered in plain vector order, the failure is logged, and rerank scores are stored as null. Reaching the spending limit stops the question, because that's a deliberate limit rather than an outage.
+
+**Why two steps:** vector search compares a question and a passage that were each summarized on their own, which is fast but rough. A reranker reads them together, which is more accurate but too slow for every chunk. So the fast step narrows and the careful step decides.
+
+**Verification:** on 8 sampled questions, the production code matched the benchmark's rank every time. Retrieval took about 0.7–1.0 s per question after a slower first call, including embedding, search and reranking. The full eval hasn't been re-run through the production path, and the effect on answer quality isn't measured yet.
+
 ### Citation coverage on live answers
 
 Gold answers only exist for our test PDFs, so a newly uploaded document gets no eval. Citation coverage is a first live signal that needs no answer key and no model call: the share of an answer's letters and digits that sit inside cited segments. It's stored in `question_logs` and shown as a plain percentage. It isn't a warning, because most eval answers contain some uncited text.

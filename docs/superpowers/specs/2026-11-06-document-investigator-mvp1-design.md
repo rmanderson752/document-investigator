@@ -163,7 +163,7 @@ A document's state comes from its latest run, so state lives in one place.
 
 ## Retrieval and answers
 
-- **Retrieval:** vector search only, top 8 chunks within the document, with `input_type: "query"`. Score is `1 - cosine distance`.
+- **Retrieval:** vector search picks the top 50 chunks within the document, with `input_type: "query"`, then Voyage `rerank-3` picks the final 8. Vector score is `1 - cosine distance`. If reranking fails, the top 8 by vector score are used. Added after MVP 1, based on the comparison in the engineering journal.
 - **No vector index in MVP 1.** An exact scan filtered by `document_id`, on a btree index, returns exact results. An approximate index filters after its scan, which can return too few chunks for one document in a shared table. Latency gets measured on the manual's roughly 6,500 chunks, and an index is added only if the numbers call for it.
 - **Answers:** `claude-haiku-5-5` through the Anthropic SDK. Retrieved chunks are sent as `search_result` blocks with citations enabled. `source` holds the chunk ID and `title` holds the section path and pages.
 - **Citations in the UI:** section path, page range and cited passage, mapped through the chunk ID.

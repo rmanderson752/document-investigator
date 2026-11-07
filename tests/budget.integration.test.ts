@@ -120,7 +120,7 @@ test("at the limit, a question stops with a clear error and makes no model call"
   const events: AnswerEvent[] = [];
   const zero = { monthlyUsd: 0, dailyUsd: 0 };
   for await (const event of answerQuestion(
-    { sql, embedder: { embed: async () => [unitVector(1)] }, client: { stream } as never, limits: zero },
+    { sql, embedder: { embed: async () => [unitVector(1)] }, reranker: { rerank: async () => [{ index: 0, score: 1 }] }, client: { stream } as never, limits: zero },
     id,
     "Question?"
   )) {

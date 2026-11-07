@@ -15,3 +15,6 @@ evals/output/
 .claude/
 .vercel
 .env*.local
+
+# Local screenshots
+docs/Screenshot*

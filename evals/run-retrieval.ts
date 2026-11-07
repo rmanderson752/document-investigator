@@ -1,12 +1,11 @@
 import { writeFileSync } from "node:fs";
-import { TOP_K } from "@/lib/config";
-import { searchChunks } from "@/lib/retrieval/search";
+import { retrieve } from "@/lib/retrieval/retrieve";
 import { fmt, goldRank, mean, recallAtK, scoreGap, type GoldQuestion } from "./metrics";
 import { ensureDocument, evalContext, loadGold, OUTPUT_DIR } from "./setup";
 
 const KS = [1, 3, 5, 8];
 
-const { sql, embedder } = evalContext();
+const { sql, embedder, reranker } = evalContext();
 const gold = loadGold();
 const documentIds = {
   attention: await ensureDocument(sql, embedder, "attention"),
@@ -14,15 +13,17 @@ const documentIds = {
 };
 
 async function evaluate(question: GoldQuestion) {
-  const [vector] = await embedder.embed([question.question], "query");
   const started = performance.now();
-  const chunks = await searchChunks(sql, documentIds[question.doc], vector, TOP_K);
+  const retrieved = await retrieve({ sql, embedder, reranker }, documentIds[question.doc], question.question);
   const searchMs = performance.now() - started;
+  const chunks = retrieved.map((chunk) => ({ ...chunk, score: chunk.rerankScore ?? chunk.score }));
   const rank = question.accepted ? goldRank(chunks, question.accepted) : null;
   return {
     id: question.id,
     doc: question.doc,
     type: question.type,
+    style: question.style,
+    kind: question.kind,
     question: question.question,
     rank,
     topScore: chunks[0]?.score ?? null,
@@ -44,13 +45,14 @@ const recallLine = (label: string, list: typeof answerable) =>
 
 const report = `# Retrieval eval
 
-LLM calls: 0.
+LLM calls: 0. Retrieval: vector search, then reranking. Scores below are reranker scores.
 
 | Set | Questions | ${KS.map((k) => `Recall@${k}`).join(" | ")} |
 |---|---|${KS.map(() => "---").join("|")}|
 ${recallLine("All answerable", answerable)}
 ${recallLine("Attention paper", answerable.filter((r) => r.doc === "attention"))}
 ${recallLine("PostgreSQL manual", answerable.filter((r) => r.doc === "postgres"))}
+${(["exact", "paraphrase", "conceptual", "real"] as const).map((style) => recallLine(`Style: ${style}`, answerable.filter((r) => r.style === style))).join("\n")}
 
 ## Do vector scores track correctness?
 
@@ -59,7 +61,8 @@ ${recallLine("PostgreSQL manual", answerable.filter((r) => r.doc === "postgres")
 ${[
   ["Hit within 8", answerable.filter((r) => r.rank !== null)],
   ["Missed", answerable.filter((r) => r.rank === null)],
-  ["Unanswerable", unanswerable],
+  ["Unanswerable, absent topic", unanswerable.filter((r) => r.kind === "absent-topic")],
+  ["Unanswerable, near-miss", unanswerable.filter((r) => r.kind === "near-miss")],
 ]
   .map(([label, list]) => {
     const values = scores(list as typeof rows);
@@ -69,7 +72,7 @@ ${[
 
 Mean gap between the gold chunk and the best other chunk: ${fmt(mean(answerable.map((r) => r.gap).filter((g): g is number => g !== null)))}
 
-Exact search time, mean: ${fmt(mean(rows.map((r) => r.searchMs)), 1)} ms. Slowest: ${fmt(Math.max(...rows.map((r) => r.searchMs)), 1)} ms.
+Retrieval time including embedding and reranking, mean: ${fmt(mean(rows.map((r) => r.searchMs)), 1)} ms. Slowest: ${fmt(Math.max(...rows.map((r) => r.searchMs)), 1)} ms.
 
 ## Misses
 

@@ -1,10 +1,12 @@
 import { randomUUID } from "node:crypto";
 import type Anthropic from "@anthropic-ai/sdk";
 import { BudgetExceededError, reserveAnswer, settleAnswer, type BudgetLimits } from "@/lib/budget/budget";
-import { ANSWER_MAX_TOKENS, ANSWER_MODEL, DECLINE_MESSAGE, TOP_K } from "@/lib/config";
+import { ANSWER_MAX_TOKENS, ANSWER_MODEL, DECLINE_MESSAGE } from "@/lib/config";
 import type { Sql } from "@/lib/db/client";
 import type { Embedder } from "@/lib/embedding/voyage";
-import { searchChunks, type RetrievedChunk } from "@/lib/retrieval/search";
+import type { Reranker } from "@/lib/retrieval/rerank";
+import { retrieve, type RankedChunk } from "@/lib/retrieval/retrieve";
+import type { RetrievedChunk } from "@/lib/retrieval/search";
 
 export interface Citation {
   chunkId: string;
@@ -25,7 +27,7 @@ export interface AnswerResult {
   citations: Citation[];
   declined: boolean;
   citationCoverage: number | null;
-  retrieved: { chunkId: string; score: number }[];
+  retrieved: { chunkId: string; score: number; rerankScore: number | null }[];
   model: string;
   inputTokens: number;
   outputTokens: number;
@@ -41,6 +43,7 @@ export interface AnswerClient {
 export interface AnswerDeps {
   sql: Sql;
   embedder: Embedder;
+  reranker: Reranker;
   client: AnswerClient;
   now?: () => number;
   limits?: BudgetLimits;
@@ -137,22 +140,21 @@ export function parseAnswer(message: Anthropic.Message, chunks: RetrievedChunk[]
 }
 
 export async function* answerQuestion(deps: AnswerDeps, documentId: string, question: string): AsyncGenerator<AnswerEvent> {
-  const { sql, embedder, client } = deps;
+  const { sql, client } = deps;
   const now = deps.now ?? Date.now;
   const started = now();
 
-  let chunks: RetrievedChunk[];
+  let chunks: RankedChunk[];
   let reservation: string;
   try {
-    const [queryVector] = await embedder.embed([question], "query");
-    chunks = await searchChunks(sql, documentId, queryVector, TOP_K);
+    chunks = await retrieve(deps, documentId, question);
     reservation = await reserveAnswer(sql, [question, ...chunks.map((c) => c.content)], deps.limits);
   } catch (error) {
     if (!(error instanceof BudgetExceededError)) throw error;
     yield { type: "error", code: error.code, message: error.message };
     return;
   }
-  const retrieved = chunks.map((c) => ({ chunkId: c.id, score: c.score }));
+  const retrieved = chunks.map((c) => ({ chunkId: c.id, score: c.score, rerankScore: c.rerankScore }));
 
   const log = (fields: { answer: string | null; citations: Citation[] | null; citationCoverage: number | null; inputTokens: number | null; outputTokens: number | null }) =>
     sql`insert into question_logs (id, document_id, question, retrieved, answer, citations, citation_coverage, model, input_tokens, output_tokens, latency_ms)

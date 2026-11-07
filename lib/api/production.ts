@@ -2,10 +2,11 @@ import Anthropic from "@anthropic-ai/sdk";
 import { BlobNotFoundError, del, get, head } from "@vercel/blob";
 import { after } from "next/server";
 import type { AnswerClient } from "@/lib/answer/generate";
-import { withBudget } from "@/lib/budget/budget";
+import { withBudget, withRerankBudget } from "@/lib/budget/budget";
 import { getSql } from "@/lib/db/client";
 import { createVoyageEmbedder } from "@/lib/embedding/voyage";
 import { IngestError } from "@/lib/ingest/errors";
+import { createVoyageReranker } from "@/lib/retrieval/rerank";
 import type { ApiDeps, BlobStore } from "./deps";
 
 const ACCESS = "private" as const;
@@ -41,6 +42,7 @@ export function getDeps(): ApiDeps {
       secureCookies: process.env.NODE_ENV === "production",
       blob: blobStore,
       embedder: withBudget(createVoyageEmbedder(process.env.VOYAGE_API_KEY ?? ""), getSql()),
+      reranker: withRerankBudget(createVoyageReranker(process.env.VOYAGE_API_KEY ?? ""), getSql()),
       answerClient,
     };
   }

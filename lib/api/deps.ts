@@ -1,6 +1,7 @@
 import type { AnswerClient } from "@/lib/answer/generate";
 import type { Sql } from "@/lib/db/client";
 import type { Embedder } from "@/lib/embedding/voyage";
+import type { Reranker } from "@/lib/retrieval/rerank";
 
 export interface BlobStore {
   head(pathname: string): Promise<{ size: number; contentType: string } | null>;
@@ -15,6 +16,7 @@ export interface ApiDeps {
   secureCookies: boolean;
   blob: BlobStore;
   embedder: Embedder;
+  reranker: Reranker;
   answerClient: AnswerClient;
   schedule: (task: () => Promise<void>) => void;
 }

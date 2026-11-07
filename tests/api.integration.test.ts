@@ -37,6 +37,7 @@ beforeEach(async () => {
     sessionSecret: "test-secret",
     secureCookies: true,
     embedder,
+    reranker: { rerank: async (_q, documents, k) => documents.slice(0, k).map((_, index) => ({ index, score: 1 - index / 100 })) },
     schedule: (task) => tasks.push(task),
     blob: {
       head: async (pathname) => blobs.get(pathname) ?? null,

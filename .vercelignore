@@ -6,3 +6,4 @@ evals/output/
 .claude/
 .next/
 node_modules/
+docs/Screenshot*
