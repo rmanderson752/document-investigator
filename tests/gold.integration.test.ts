@@ -19,10 +19,13 @@ beforeAll(async () => {
   }
 });
 
-test("the set has 30 answerable and 10 unanswerable questions with unique IDs", () => {
-  expect(gold.filter((q) => q.type === "answerable")).toHaveLength(30);
-  expect(gold.filter((q) => q.type === "unanswerable")).toHaveLength(10);
-  expect(new Set(gold.map((q) => q.id)).size).toBe(40);
+test("the set has about 100 questions with unique IDs, and every question is tagged", () => {
+  expect(gold.length).toBeGreaterThanOrEqual(100);
+  expect(new Set(gold.map((q) => q.id)).size).toBe(gold.length);
+  for (const question of gold) {
+    if (question.type === "answerable") expect(question.style, question.id).toBeDefined();
+    else expect(question.kind, question.id).toBeDefined();
+  }
 });
 
 describe("answerable labels", () => {

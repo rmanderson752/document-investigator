@@ -9,6 +9,10 @@ export interface GoldQuestion {
   id: string;
   doc: "attention" | "postgres";
   type: "answerable" | "unanswerable";
+  // exact: uses the document's own terms. paraphrase: avoids them. conceptual: asks why or how. real: asked by a person.
+  style?: "exact" | "paraphrase" | "conceptual" | "real";
+  // absent-topic: the subject never appears. near-miss: sounds plausible but isn't in the document.
+  kind?: "absent-topic" | "near-miss";
   question: string;
   answer?: string;
   accepted?: GoldLocation[];
