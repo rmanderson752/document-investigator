@@ -1,0 +1,7 @@
+[
+  { "questionId": "a01", "kind": "wrong number", "wrongAnswer": "The encoder is a stack of 8 identical layers." },
+  { "questionId": "m01", "kind": "wrong number", "wrongAnswer": "The server listens on port 5433 by default." },
+  { "questionId": "m14", "kind": "wrong identifier", "wrongAnswer": "The default is md5." },
+  { "questionId": "m09", "kind": "wrong claim in words", "wrongAnswer": "Serializable is the default." },
+  { "questionId": "m16", "kind": "flipped meaning", "wrongAnswer": "You restore it by running the dump directly through psql, and pg_restore can't read it." }
+]

@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+test-pdfs/
+evals/output/
+.claude/
+.next/
+node_modules/
