@@ -1,0 +1,958 @@
+{
+  "recordedAt": "2026-11-10",
+  "model": "claude-haiku-5-5",
+  "documents": [
+    {
+      "id": "sample-attention-v7",
+      "title": "Attention paper v7.pdf",
+      "sizeBytes": 2215244,
+      "pageCount": 15,
+      "state": "ready",
+      "latestRun": null
+    },
+    {
+      "id": "sample-attention-v1",
+      "title": "Attention paper v1.pdf",
+      "sizeBytes": 2128686,
+      "pageCount": 15,
+      "state": "ready",
+      "latestRun": null
+    },
+    {
+      "id": "sample-postgresql-18",
+      "title": "PostgreSQL 18 Manual.pdf",
+      "sizeBytes": 15746991,
+      "pageCount": 3329,
+      "state": "ready",
+      "latestRun": null
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "sample-comparison",
+      "relationship": "versions",
+      "status": "ready",
+      "errorMessage": null,
+      "sectionsTotal": 22,
+      "sectionsChanged": 21,
+      "base": {
+        "id": "sample-attention-v1",
+        "title": "Attention paper v1.pdf"
+      },
+      "target": {
+        "id": "sample-attention-v7",
+        "title": "Attention paper v7.pdf"
+      }
+    }
+  ],
+  "examples": [
+    {
+      "subjectId": "sample-attention-v7",
+      "question": "How many attention heads does the Transformer use, and what size is each head?",
+      "answer": {
+        "segments": [
+          {
+            "text": "The Transformer runs ",
+            "citations": []
+          },
+          {
+            "text": "eight parallel attention layers, or heads",
+            "citations": [
+              0
+            ]
+          },
+          {
+            "text": ". Each head is 64-dimensional, found by dividing the model width of 512 by eight. The 512 figure comes from ",
+            "citations": []
+          },
+          {
+            "text": "all sub-layers in the model, as well as the embedding layers, produc[ing] outputs of dimension dmodel = 512",
+            "citations": [
+              1
+            ]
+          },
+          {
+            "text": ".",
+            "citations": []
+          }
+        ],
+        "citations": [
+          {
+            "chunkId": "6e463f2a-b466-4bdd-ac70-4b9e43521e55",
+            "sectionPath": [
+              "Model Architecture",
+              "Attention",
+              "Multi-Head Attention"
+            ],
+            "pageStart": 4,
+            "pageEnd": 5,
+            "citedText": "In this work we employ h = 8 parallel attention layers, or heads."
+          },
+          {
+            "chunkId": "04ab6888-3cc1-4ab4-a1e5-6f915c5ca0df",
+            "sectionPath": [
+              "Model Architecture",
+              "Encoder and Decoder Stacks"
+            ],
+            "pageStart": 3,
+            "pageEnd": 3,
+            "citedText": "To facilitate these residual connections, all sub-layers in the model, as well as the embedding\nlayers, produce outputs of dimension dmodel = 512."
+          }
+        ],
+        "declined": false,
+        "citationCoverage": 0.5384615384615384
+      }
+    },
+    {
+      "subjectId": "sample-attention-v7",
+      "question": "Why does the model need positional encodings?",
+      "answer": {
+        "segments": [
+          {
+            "text": "Without recurrence or convolution, the architecture has no built-in way to tell where tokens sit in a sequence, so position information must be supplied explicitly. ",
+            "citations": []
+          },
+          {
+            "text": "Since our model contains no recurrence and no convolution, in order for the model to make use of the order of the sequence, we must inject some information about the relative or absolute position of the tokens in the sequence.",
+            "citations": [
+              0
+            ]
+          },
+          {
+            "text": " The authors add these encodings to the input embeddings at the bottom of the encoder and decoder stacks. ",
+            "citations": []
+          },
+          {
+            "text": "The sinusoidal version was also chosen because it may allow the model to extrapolate to sequence lengths longer than the ones encountered during training.",
+            "citations": [
+              1
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "chunkId": "ddf739ae-858a-46ab-bf38-d875f2d29418",
+            "sectionPath": [
+              "Model Architecture",
+              "Positional Encoding"
+            ],
+            "pageStart": 6,
+            "pageEnd": 6,
+            "citedText": "Since our model contains no recurrence and no convolution, in order for the model to make use of the\norder of the sequence, we must inject some information about the relative or absolute position of the\ntokens in the sequence."
+          },
+          {
+            "chunkId": "ddf739ae-858a-46ab-bf38-d875f2d29418",
+            "sectionPath": [
+              "Model Architecture",
+              "Positional Encoding"
+            ],
+            "pageStart": 6,
+            "pageEnd": 6,
+            "citedText": "We chose the sinusoidal version\nbecause it may allow the model to extrapolate to sequence lengths longer than the ones encountered\nduring training."
+          }
+        ],
+        "declined": false,
+        "citationCoverage": 0.585820895522388
+      }
+    },
+    {
+      "subjectId": "sample-attention-v7",
+      "question": "What BLEU score did the big Transformer reach on English-to-German translation?",
+      "answer": {
+        "segments": [
+          {
+            "text": "The big Transformer's result on WMT 2014 English-to-German was 28.4 BLEU, which is more than 2 points above earlier best systems, ensembles included. ",
+            "citations": []
+          },
+          {
+            "text": "",
+            "citations": [
+              0
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "chunkId": "c699e73d-988a-4adf-9b54-a89e9c1de9be",
+            "sectionPath": [
+              "Results",
+              "Machine Translation"
+            ],
+            "pageStart": 8,
+            "pageEnd": 8,
+            "citedText": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0\nBLEU, establishing a new state-of-the-art BLEU score of 28.4."
+          }
+        ],
+        "declined": false,
+        "citationCoverage": 0
+      }
+    },
+    {
+      "subjectId": "sample-attention-v7",
+      "question": "What does the paper say about reinforcement learning from human feedback?",
+      "answer": {
+        "segments": [
+          {
+            "text": "This document doesn't cover that.",
+            "citations": []
+          }
+        ],
+        "citations": [],
+        "declined": true,
+        "citationCoverage": null
+      }
+    },
+    {
+      "subjectId": "sample-postgresql-18",
+      "question": "What TCP port does the server listen on by default?",
+      "answer": {
+        "segments": [
+          {
+            "text": "Unless it's overridden, the server listens on TCP port ",
+            "citations": []
+          },
+          {
+            "text": "5432",
+            "citations": [
+              0
+            ]
+          },
+          {
+            "text": ". The compiled-in default can also be changed at build time, since ",
+            "citations": []
+          },
+          {
+            "text": "it's fairly common, particularly for test builds, to adjust the default port number with --with-pgport",
+            "citations": [
+              1
+            ]
+          },
+          {
+            "text": ".",
+            "citations": []
+          }
+        ],
+        "citations": [
+          {
+            "chunkId": "c6de02c3-31be-45ac-970d-8ddec33ca812",
+            "sectionPath": [
+              "Part III. Server Administration",
+              "Chapter 19. Server Configuration",
+              "19.3. Connections and Authentication",
+              "19.3.1. Connection Settings"
+            ],
+            "pageStart": 711,
+            "pageEnd": 712,
+            "citedText": "This parameter can only be\nset at server start.\nport (integer)\nThe TCP port the server listens on;5432 by default."
+          },
+          {
+            "chunkId": "1ddf139e-32a8-4571-93c1-f96693da248a",
+            "sectionPath": [
+              "Part III. Server Administration",
+              "Chapter 17. Installation from Source Code",
+              "17.3. Building and Installation with Autoconf and Make",
+              "17.3.3. configure Options",
+              "17.3.3.5. Miscellaneous"
+            ],
+            "pageStart": 654,
+            "pageEnd": 655,
+            "citedText": "It's fairly common, particularly for test builds, to adjust the default port number with --with-pgport."
+          }
+        ],
+        "declined": false,
+        "citationCoverage": 0.4725274725274725
+      }
+    },
+    {
+      "subjectId": "sample-postgresql-18",
+      "question": "What is PostgreSQL's default transaction isolation level?",
+      "answer": {
+        "segments": [
+          {
+            "text": "PostgreSQL's default transaction isolation level is Read Committed. ",
+            "citations": []
+          },
+          {
+            "text": "Read Committed is the default isolation level in PostgreSQL.",
+            "citations": [
+              0
+            ]
+          },
+          {
+            "text": " The server setting that governs new transactions is ",
+            "citations": []
+          },
+          {
+            "text": "a parameter that sets the isolation level each new transaction starts with",
+            "citations": [
+              1
+            ]
+          },
+          {
+            "text": ". Individual transactions can use a different level through SET TRANSACTION, since ",
+            "citations": []
+          },
+          {
+            "text": "these defaults can be overridden by SET TRANSACTION for an individual transaction.",
+            "citations": [
+              2
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "chunkId": "35495d90-0d25-45a0-afff-f3dddb52b7d1",
+            "sectionPath": [
+              "Part II. The SQL Language",
+              "Chapter 13. Concurrency Control",
+              "13.2. Transaction Isolation",
+              "13.2.1. Read Committed Isolation Level"
+            ],
+            "pageStart": 585,
+            "pageEnd": 586,
+            "citedText": "Read Committed is the default isolation level in PostgreSQL."
+          },
+          {
+            "chunkId": "76e03d9b-788c-494d-8a48-2abac88d3886",
+            "sectionPath": [
+              "Part III. Server Administration",
+              "Chapter 19. Server Configuration",
+              "19.11. Client Connection Defaults",
+              "19.11.1. Statement Behavior"
+            ],
+            "pageStart": 781,
+            "pageEnd": 782,
+            "citedText": "This parameter controls the default isolation level\nof each new transaction."
+          },
+          {
+            "chunkId": "36beff8c-b85b-4e59-96e3-b931392f7307",
+            "sectionPath": [
+              "Part VI. Reference",
+              "SQL Commands",
+              "SET TRANSACTION",
+              "Description"
+            ],
+            "pageStart": 2263,
+            "pageEnd": 2264,
+            "citedText": "These defaults can be overridden by SET\nTRANSACTION for an individual transaction."
+          }
+        ],
+        "declined": false,
+        "citationCoverage": 0.5183098591549296
+      }
+    },
+    {
+      "subjectId": "sample-postgresql-18",
+      "question": "What triggers a checkpoint?",
+      "answer": {
+        "segments": [
+          {
+            "text": "Checkpoints start from three kinds of triggers:\n\n- **Timer:** The checkpointer process starts one on a schedule. A new one begins after the configured interval, with the default set to 5 minutes ",
+            "citations": []
+          },
+          {
+            "text": "A checkpoint is begun every checkpoint_timeout seconds, or if max_wal_size is about to be exceeded, whichever comes first. The default settings are 5 minutes and 1 GB, respectively.",
+            "citations": [
+              0
+            ]
+          },
+          {
+            "text": "\n- **WAL size:** A checkpoint can also start early when the WAL is about to grow past its size limit, which is the max_wal_size setting.\n- **Manual command:** A user can force one with the SQL command CHECKPOINT. ",
+            "citations": []
+          },
+          {
+            "text": "The CHECKPOINT command forces an immediate checkpoint when the command is issued, without waiting for a regular checkpoint scheduled by the system.",
+            "citations": [
+              1
+            ]
+          },
+          {
+            "text": " ",
+            "citations": []
+          },
+          {
+            "text": "Only superusers or users with the privileges of the pg_checkpoint role can call CHECKPOINT.",
+            "citations": [
+              2
+            ]
+          },
+          {
+            "text": "\n\nOne exception applies to the timer: ",
+            "citations": []
+          },
+          {
+            "text": "If no WAL has been written since the previous checkpoint, new checkpoints will be skipped even if checkpoint_timeout has passed.",
+            "citations": [
+              3
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "chunkId": "de5b7136-5c73-45bc-b70c-0044bc307e85",
+            "sectionPath": [
+              "Part III. Server Administration",
+              "Chapter 28. Reliability and the Write-Ahead Log",
+              "28.5. WAL Configuration"
+            ],
+            "pageStart": 995,
+            "pageEnd": 996,
+            "citedText": "A checkpoint is\nbegun every checkpoint_timeout seconds, or if max_wal_size is about to be exceeded, whichever comes\nfirst.The default settings are 5 minutes and 1 GB, respectively."
+          },
+          {
+            "chunkId": "548ac4f1-388f-46f7-b7e2-dbbf6d62ef92",
+            "sectionPath": [
+              "Part VI. Reference",
+              "SQL Commands",
+              "CHECKPOINT",
+              "Description"
+            ],
+            "pageStart": 1866,
+            "pageEnd": 1866,
+            "citedText": "The CHECKPOINT command forces an immediate checkpoint when the command is issued, without\nwaiting for a regular checkpoint scheduled by the system (controlled by the settings in Section 19.5.2)."
+          },
+          {
+            "chunkId": "548ac4f1-388f-46f7-b7e2-dbbf6d62ef92",
+            "sectionPath": [
+              "Part VI. Reference",
+              "SQL Commands",
+              "CHECKPOINT",
+              "Description"
+            ],
+            "pageStart": 1866,
+            "pageEnd": 1866,
+            "citedText": "Only superusers or users with the privileges of the pg_checkpoint role can call CHECKPOINT."
+          },
+          {
+            "chunkId": "de5b7136-5c73-45bc-b70c-0044bc307e85",
+            "sectionPath": [
+              "Part III. Server Administration",
+              "Chapter 28. Reliability and the Write-Ahead Log",
+              "28.5. WAL Configuration"
+            ],
+            "pageStart": 995,
+            "pageEnd": 996,
+            "citedText": "If no WAL has been written since the\nprevious checkpoint, new checkpoints will be skipped even if checkpoint_timeout has passed."
+          }
+        ],
+        "declined": false,
+        "citationCoverage": 0.5714285714285714
+      }
+    },
+    {
+      "subjectId": "sample-comparison",
+      "mode": "changes",
+      "question": "What changed between these documents?",
+      "answer": {
+        "segments": [
+          {
+            "text": "The excerpts come from several pairs of the same paper, an older and a newer version. The substantive changes are small, and most of the differences are in wording and citation numbering.\n\n**Model architecture and design rationale**\n- The newer version states the model width outright, giving 512 for input and output dimensions. It also adds that the feed-forward layers can be viewed as two convolutions with kernel size 1. ",
+            "citations": []
+          },
+          {
+            "text": "The dimensionality of input and output is dmodel = 512, and the inner-layer has dimensionality df f = 2048.",
+            "citations": [
+              0
+            ]
+          },
+          {
+            "text": " ",
+            "citations": []
+          },
+          {
+            "text": "Another way of describing this is as two convolutions with kernel size 1.",
+            "citations": [
+              1
+            ]
+          },
+          {
+            "text": " The older version gives only the inner-layer width of 2048 and leaves the model width unstated. ",
+            "citations": []
+          },
+          {
+            "text": "The dimension of input and output is dmodel, and the inner-layer has dimension 2048.",
+            "citations": [
+              2
+            ]
+          },
+          {
+            "text": "\n- The explanation for scaling dot products is reworded but makes the same point. The newer version says that for large key dimensions, dot products grow in magnitude and push softmax toward regions with extremely small gradients. ",
+            "citations": []
+          },
+          {
+            "text": "We suspect that for large values of dk, the dot products grow large in magnitude, pushing the softmax function into regions where it has extremely small gradients 4.",
+            "citations": [
+              3
+            ]
+          },
+          {
+            "text": " The older version describes the same concern in other terms: ",
+            "citations": []
+          },
+          {
+            "text": "the dot products growing too large in magnitude to result in useful gradients after applying the softmax function.",
+            "citations": [
+              4
+            ]
+          },
+          {
+            "text": "\n\n**Background**\n- The newer version adds a sentence on end-to-end memory networks, which the older excerpt does not contain. ",
+            "citations": []
+          },
+          {
+            "text": "End-to-end memory networks are based on a recurrent attention mechanism instead of sequence-aligned recurrence and have been shown to perform well on simple-language question answering and language modeling tasks [34].",
+            "citations": [
+              5
+            ]
+          },
+          {
+            "text": "\n\n**Training and results**\n- The optimizer settings are unchanged, though the citation and epsilon notation differ. Both versions use the same beta values and epsilon of 10⁻⁹ (",
+            "citations": []
+          },
+          {
+            "text": "We used the Adam optimizer [18] with β1 = 0.9, β2 = 0.98 and  = 10−9.",
+            "citations": [
+              6
+            ]
+          },
+          {
+            "text": "; ",
+            "citations": []
+          },
+          {
+            "text": "We used the Adam optimizer [20] with β1 = 0.9, β2 = 0.98 and ϵ = 10−9.",
+            "citations": [
+              7
+            ]
+          },
+          {
+            "text": ").\n- The newer version splits the hardware and schedule description. It states the big-model training length as its own sentence: ",
+            "citations": []
+          },
+          {
+            "text": "The big models were trained for 300,000 steps (3.5 days).",
+            "citations": [
+              8
+            ]
+          },
+          {
+            "text": " The older version folds this into a single sentence with the step time.\n- The machine translation comparison uses slightly different wording. The older version compares the base model to ",
+            "citations": []
+          },
+          {
+            "text": "any of the previous best models",
+            "citations": [
+              9
+            ]
+          },
+          {
+            "text": ", while the newer version compares it to ",
+            "citations": []
+          },
+          {
+            "text": "any of the competitive models",
+            "citations": [
+              10
+            ]
+          },
+          {
+            "text": ".\n- The newer version adds a figure caption and a hardware note in the variations section. It lists the TFLOPS values used for each GPU: ",
+            "citations": []
+          },
+          {
+            "text": "We used values of 2.8, 3.7, 6.0 and 9.5 TFLOPS for K80, K40, M40 and P100, respectively.",
+            "citations": [
+              11
+            ]
+          },
+          {
+            "text": " It also explains the learned-positional-embedding variant: ",
+            "citations": []
+          },
+          {
+            "text": "In row (E) we replace our sinusoidal positional encoding with learned positional embeddings [9], and observe nearly identical results to the base model.",
+            "citations": [
+              12
+            ]
+          },
+          {
+            "text": " The older excerpt for this section only shows its conclusion: ",
+            "citations": []
+          },
+          {
+            "text": "bigger models are better, and dropout is very helpful in avoiding over-fitting.",
+            "citations": [
+              13
+            ]
+          },
+          {
+            "text": "\n\n**Citation numbering**\n- Reference numbers differ throughout. For example, the encoder-decoder sentence cites [5, 2, 31] in the older version and [5, 2, 35] in the newer one. These changes do not alter the content.\n\nTwo excerpts come from a document with only the newer version shown, so I can't compare that one.",
+            "citations": []
+          }
+        ],
+        "citations": [
+          {
+            "chunkId": "0696eb29-ba3d-4b9b-b0b4-231ac9bcb14c:2",
+            "sectionPath": [
+              "Model Architecture",
+              "Position-wise Feed-Forward Networks"
+            ],
+            "pageStart": 5,
+            "pageEnd": 5,
+            "citedText": "The dimensionality of input and output is dmodel = 512, and the inner-layer has dimensionality\ndf f = 2048.",
+            "documentId": "sample-attention-v7",
+            "documentTitle": "Attention paper v7.pdf"
+          },
+          {
+            "chunkId": "0696eb29-ba3d-4b9b-b0b4-231ac9bcb14c:2",
+            "sectionPath": [
+              "Model Architecture",
+              "Position-wise Feed-Forward Networks"
+            ],
+            "pageStart": 5,
+            "pageEnd": 5,
+            "citedText": "Another way of describing this is as two convolutions with kernel size 1.",
+            "documentId": "sample-attention-v7",
+            "documentTitle": "Attention paper v7.pdf"
+          },
+          {
+            "chunkId": "0696eb29-ba3d-4b9b-b0b4-231ac9bcb14c:1",
+            "sectionPath": [
+              "3 Model Architecture",
+              "3.3 Position-wise Feed-Forward Networks"
+            ],
+            "pageStart": 5,
+            "pageEnd": 5,
+            "citedText": "The dimension of input and output is dmodel, and the inner-layer has dimension\n2048.",
+            "documentId": "sample-attention-v1",
+            "documentTitle": "Attention paper v1.pdf"
+          },
+          {
+            "chunkId": "afaa89b7-653f-4346-8529-50e6cdec7df4:2",
+            "sectionPath": [
+              "Model Architecture",
+              "Attention",
+              "Scaled Dot-Product Attention"
+            ],
+            "pageStart": 4,
+            "pageEnd": 4,
+            "citedText": "We suspect that for large values of\ndk, the dot products grow large in magnitude, pushing the softmax function into regions where it has\nextremely small gradients 4.",
+            "documentId": "sample-attention-v7",
+            "documentTitle": "Attention paper v7.pdf"
+          },
+          {
+            "chunkId": "afaa89b7-653f-4346-8529-50e6cdec7df4:1",
+            "sectionPath": [
+              "3 Model Architecture",
+              "3.2 Attention",
+              "3.2.1 Scaled Dot-Product Attention"
+            ],
+            "pageStart": 3,
+            "pageEnd": 4,
+            "citedText": "We suspect this to be caused by the\ndot products growing too large in magnitude to result in useful gradients after applying the softmax\nfunction.",
+            "documentId": "sample-attention-v1",
+            "documentTitle": "Attention paper v1.pdf"
+          },
+          {
+            "chunkId": "19fc9730-368c-45c9-8b40-af93c79b870d:2",
+            "sectionPath": [
+              "Background"
+            ],
+            "pageStart": 2,
+            "pageEnd": 2,
+            "citedText": "End-to-end memory networks are based on a recurrent attention mechanism instead of sequence-\naligned recurrence and have been shown to perform well on simple-language question answering and\nlanguage modeling tasks [34].\nentirely on self-attention to compute representations of its input and output without using sequence-\naligned RNNs or convolution.",
+            "documentId": "sample-attention-v7",
+            "documentTitle": "Attention paper v7.pdf"
+          },
+          {
+            "chunkId": "6ffa0c92-7f98-474a-a259-41f6c95c06c4:1",
+            "sectionPath": [
+              "5 Training",
+              "5.3 Optimizer"
+            ],
+            "pageStart": 7,
+            "pageEnd": 7,
+            "citedText": "We used the Adam optimizer [18] with β1 = 0.9, β2 = 0.98 and \u000f = 10−9.",
+            "documentId": "sample-attention-v1",
+            "documentTitle": "Attention paper v1.pdf"
+          },
+          {
+            "chunkId": "6ffa0c92-7f98-474a-a259-41f6c95c06c4:2",
+            "sectionPath": [
+              "Training",
+              "Optimizer"
+            ],
+            "pageStart": 7,
+            "pageEnd": 7,
+            "citedText": "We used the Adam optimizer [20] with β1 = 0.9, β2 = 0.98 and ϵ = 10−9.",
+            "documentId": "sample-attention-v7",
+            "documentTitle": "Attention paper v7.pdf"
+          },
+          {
+            "chunkId": "31959a27-7f65-4395-8d36-f72c008c499a:2",
+            "sectionPath": [
+              "Training",
+              "Hardware and Schedule"
+            ],
+            "pageStart": 7,
+            "pageEnd": 7,
+            "citedText": "The big models were trained for 300,000 steps\n(3.5 days).",
+            "documentId": "sample-attention-v7",
+            "documentTitle": "Attention paper v7.pdf"
+          },
+          {
+            "chunkId": "55096741-f5db-4b65-aca6-712298d54ef2:1",
+            "sectionPath": [
+              "6 Results",
+              "6.1 Machine Translation"
+            ],
+            "pageStart": 7,
+            "pageEnd": 8,
+            "citedText": "Even our base\nmodel surpasses all previously published models and ensembles, at a fraction of the training cost of\nany of the previous best models.",
+            "documentId": "sample-attention-v1",
+            "documentTitle": "Attention paper v1.pdf"
+          },
+          {
+            "chunkId": "55096741-f5db-4b65-aca6-712298d54ef2:2",
+            "sectionPath": [
+              "Results",
+              "Machine Translation"
+            ],
+            "pageStart": 8,
+            "pageEnd": 8,
+            "citedText": "Even our base model\nsurpasses all previously published models and ensembles, at a fraction of the training cost of any of\nthe competitive models.\nused beam search with a beam size of 4 and length penalty α = 0.6 [38].",
+            "documentId": "sample-attention-v7",
+            "documentTitle": "Attention paper v7.pdf"
+          },
+          {
+            "chunkId": "9b4a28da-3364-401f-acee-ccffd50aad66:2",
+            "sectionPath": [
+              "Results",
+              "Model Variations"
+            ],
+            "pageStart": 8,
+            "pageEnd": 9,
+            "citedText": "5We used values of 2.8, 3.7, 6.0 and 9.5 TFLOPS for K80, K40, M40 and P100, respectively.",
+            "documentId": "sample-attention-v7",
+            "documentTitle": "Attention paper v7.pdf"
+          },
+          {
+            "chunkId": "9b4a28da-3364-401f-acee-ccffd50aad66:2",
+            "sectionPath": [
+              "Results",
+              "Model Variations"
+            ],
+            "pageStart": 8,
+            "pageEnd": 9,
+            "citedText": "In row (E) we replace our\nsinusoidal positional encoding with learned positional embeddings [9], and observe nearly identical\nresults to the base model.",
+            "documentId": "sample-attention-v7",
+            "documentTitle": "Attention paper v7.pdf"
+          },
+          {
+            "chunkId": "9b4a28da-3364-401f-acee-ccffd50aad66:1",
+            "sectionPath": [
+              "6 Results",
+              "6.2 Model Variations"
+            ],
+            "pageStart": 8,
+            "pageEnd": 8,
+            "citedText": "bigger models are better, and dropout is very helpful in avoiding over-fitting.",
+            "documentId": "sample-attention-v1",
+            "documentTitle": "Attention paper v1.pdf"
+          }
+        ],
+        "declined": false,
+        "citationCoverage": 0.39352196574832465,
+        "sectionsChanged": 21,
+        "sectionsCovered": 12
+      }
+    },
+    {
+      "subjectId": "sample-comparison",
+      "mode": "both",
+      "question": "How do the two versions describe the training hardware and how long training took?",
+      "answer": {
+        "segments": [
+          {
+            "text": "Both versions describe the same training hardware and the same training times.\n\n**Hardware:** The older version says the models were ",
+            "citations": []
+          },
+          {
+            "text": "trained on one machine with 8 NVIDIA P100 GPUs.",
+            "citations": [
+              0
+            ]
+          },
+          {
+            "text": " The newer version gives the same setup, ",
+            "citations": []
+          },
+          {
+            "text": "on one machine with 8 NVIDIA P100 GPUs.",
+            "citations": [
+              1
+            ]
+          },
+          {
+            "text": "\n\n**Base models:** Both versions give the same step time and run length. The older version reports ",
+            "citations": []
+          },
+          {
+            "text": "about 0.4 seconds per step, with base models trained for a total of 100,000 steps or 12 hours.",
+            "citations": [
+              2
+            ]
+          },
+          {
+            "text": " The newer version reports the same figures in ",
+            "citations": []
+          },
+          {
+            "text": "about 0.4 seconds per step, with base models trained for 100,000 steps or 12 hours.",
+            "citations": [
+              3
+            ]
+          },
+          {
+            "text": "\n\n**Big models:** Both versions give a step time of 1.0 second and a run of 300,000 steps lasting 3.5 days. The older version says ",
+            "citations": []
+          },
+          {
+            "text": "step time was 1.0 seconds, and the models were trained for 300,000 steps or 3.5 days.",
+            "citations": [
+              4
+            ]
+          },
+          {
+            "text": " The newer version splits this across sentences, reporting ",
+            "citations": []
+          },
+          {
+            "text": "a step time of 1.0 seconds, and the big models were trained for 300,000 steps (3.5 days).",
+            "citations": [
+              5
+            ]
+          },
+          {
+            "text": "\n\n**Overall training time:** The abstracts also agree on total time. The older version says the English-to-French model was ",
+            "citations": []
+          },
+          {
+            "text": "trained for 3.5 days on eight GPUs",
+            "citations": [
+              6
+            ]
+          },
+          {
+            "text": ", and the newer version says the same thing: ",
+            "citations": []
+          },
+          {
+            "text": "training for 3.5 days on eight GPUs",
+            "citations": [
+              7
+            ]
+          },
+          {
+            "text": ".\n\nThe two versions do not contradict each other on hardware or training time.",
+            "citations": []
+          }
+        ],
+        "citations": [
+          {
+            "chunkId": "375dc895-510f-4a27-bb39-a5d6447101eb",
+            "sectionPath": [
+              "5 Training",
+              "5.2 Hardware and Schedule"
+            ],
+            "pageStart": 7,
+            "pageEnd": 7,
+            "citedText": "We trained our models on one machine with 8 NVIDIA P100 GPUs.",
+            "documentId": "sample-attention-v1",
+            "documentTitle": "Attention paper v1.pdf"
+          },
+          {
+            "chunkId": "2b236a34-670e-41fd-a241-944553221751",
+            "sectionPath": [
+              "Training",
+              "Hardware and Schedule"
+            ],
+            "pageStart": 7,
+            "pageEnd": 7,
+            "citedText": "We trained our models on one machine with 8 NVIDIA P100 GPUs.",
+            "documentId": "sample-attention-v7",
+            "documentTitle": "Attention paper v7.pdf"
+          },
+          {
+            "chunkId": "375dc895-510f-4a27-bb39-a5d6447101eb",
+            "sectionPath": [
+              "5 Training",
+              "5.2 Hardware and Schedule"
+            ],
+            "pageStart": 7,
+            "pageEnd": 7,
+            "citedText": "For our base models using\nthe hyperparameters described throughout the paper, each training step took about 0.4 seconds.We\ntrained the base models for a total of 100,000 steps or 12 hours.",
+            "documentId": "sample-attention-v1",
+            "documentTitle": "Attention paper v1.pdf"
+          },
+          {
+            "chunkId": "2b236a34-670e-41fd-a241-944553221751",
+            "sectionPath": [
+              "Training",
+              "Hardware and Schedule"
+            ],
+            "pageStart": 7,
+            "pageEnd": 7,
+            "citedText": "For our base models using\nthe hyperparameters described throughout the paper, each training step took about 0.4 seconds.We\ntrained the base models for a total of 100,000 steps or 12 hours.",
+            "documentId": "sample-attention-v7",
+            "documentTitle": "Attention paper v7.pdf"
+          },
+          {
+            "chunkId": "375dc895-510f-4a27-bb39-a5d6447101eb",
+            "sectionPath": [
+              "5 Training",
+              "5.2 Hardware and Schedule"
+            ],
+            "pageStart": 7,
+            "pageEnd": 7,
+            "citedText": "For our big models,(described on the\nbottom line of table 3), step time was 1.0 seconds, and the models were trained for 300,000 steps or\n3.5 days.",
+            "documentId": "sample-attention-v1",
+            "documentTitle": "Attention paper v1.pdf"
+          },
+          {
+            "chunkId": "2b236a34-670e-41fd-a241-944553221751",
+            "sectionPath": [
+              "Training",
+              "Hardware and Schedule"
+            ],
+            "pageStart": 7,
+            "pageEnd": 7,
+            "citedText": "For our big models,(described on the\nbottom line of table 3), step time was 1.0 seconds.The big models were trained for 300,000 steps\n(3.5 days).",
+            "documentId": "sample-attention-v7",
+            "documentTitle": "Attention paper v7.pdf"
+          },
+          {
+            "chunkId": "9027eabb-11e5-4b81-90db-c104b653998a",
+            "sectionPath": [],
+            "pageStart": 1,
+            "pageEnd": 1,
+            "citedText": "On the WMT 2014 English-to-French translation task,\nour model establishes a new single-model state-of-the-art BLEU score of 41.0 after\ntraining for 3.5 days on eight GPUs, a small fraction of the training costs of the\nbest models from the literature.",
+            "documentId": "sample-attention-v1",
+            "documentTitle": "Attention paper v1.pdf"
+          },
+          {
+            "chunkId": "3589d638-2bf9-4a11-8c23-8d376a42ab81",
+            "sectionPath": [],
+            "pageStart": 1,
+            "pageEnd": 1,
+            "citedText": "On the WMT 2014 English-to-French translation task,\nour model establishes a new single-model state-of-the-art BLEU score of 41.8 after\ntraining for 3.5 days on eight GPUs, a small fraction of the training costs of the\nbest models from the literature.",
+            "documentId": "sample-attention-v7",
+            "documentTitle": "Attention paper v7.pdf"
+          }
+        ],
+        "declined": false,
+        "citationCoverage": 0.40061162079510704
+      }
+    }
+  ]
+}

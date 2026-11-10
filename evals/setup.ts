@@ -9,7 +9,7 @@ import type { GoldQuestion } from "./metrics";
 
 export const OUTPUT_DIR = "evals/output";
 
-const EVAL_OWNER = "00000000-0000-4000-8000-000000000000";
+export const EVAL_OWNER = "00000000-0000-4000-8000-000000000000";
 const DOCUMENTS: Record<GoldQuestion["doc"], { id: string; file: string }> = {
   attention: { id: "00000000-0000-4000-8000-000000000001", file: "test-pdfs/attention.pdf" },
   postgres: { id: "00000000-0000-4000-8000-000000000002", file: "test-pdfs/postgresql-18.pdf" },
@@ -37,9 +37,12 @@ export function evalContext(): { sql: Sql; embedder: Embedder; reranker: Reranke
 
 // Evals go through the real pipeline, without the app's upload limits or time budget.
 export async function ensureDocument(sql: Sql, embedder: Embedder, doc: GoldQuestion["doc"]): Promise<string> {
-  const { id, file } = DOCUMENTS[doc];
+  return ensureFile(sql, embedder, { ...DOCUMENTS[doc], title: doc });
+}
+
+export async function ensureFile(sql: Sql, embedder: Embedder, { id, file, title }: { id: string; file: string; title: string }): Promise<string> {
   await sql`insert into documents (id, owner_id, title, blob_pathname, size_bytes)
-            values (${id}, ${EVAL_OWNER}, ${doc}, ${file}, 0) on conflict (id) do nothing`;
+            values (${id}, ${EVAL_OWNER}, ${title}, ${file}, 0) on conflict (id) do nothing`;
   try {
     const run = await claimRun(sql, id);
     const started = Date.now();
@@ -47,9 +50,9 @@ export async function ensureDocument(sql: Sql, embedder: Embedder, doc: GoldQues
     const [row] = await sql`select * from ingestion_runs where id = ${run.id}`;
     const finished = toRun(row);
     if (finished.status !== "succeeded") {
-      throw new Error(`Ingestion of ${doc} stopped at ${finished.stage}: ${finished.errorMessage}`);
+      throw new Error(`Ingestion of ${title} stopped at ${finished.stage}: ${finished.errorMessage}`);
     }
-    console.log(`Ingested ${doc}: ${finished.chunksEmbedded} chunks in ${((Date.now() - started) / 1000).toFixed(1)} s`);
+    console.log(`Ingested ${title}: ${finished.chunksEmbedded} chunks in ${((Date.now() - started) / 1000).toFixed(1)} s`);
   } catch (error) {
     if (!(error instanceof AlreadyReadyError)) throw error;
   }

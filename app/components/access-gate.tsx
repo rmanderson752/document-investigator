@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, type SyntheticEvent } from "react";
+import { BrandMark } from "./brand-mark";
+import { Credit } from "./credit";
 import { readError } from "./types";
 
-export function AccessGate({ onEntered }: { onEntered: (ownerId: string) => void }) {
+export function AccessGate({ onEntered, onViewSample }: { onEntered: (ownerId: string) => void; onViewSample: () => void }) {
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -24,6 +26,10 @@ export function AccessGate({ onEntered }: { onEntered: (ownerId: string) => void
 
   return (
     <main className="gate">
+      <p className="brand">
+        <BrandMark />
+        Document Investigator
+      </p>
       <h1>
         Ask a technical PDF a question, then <mark>check the passage</mark> it came from.
       </h1>
@@ -41,6 +47,13 @@ export function AccessGate({ onEntered }: { onEntered: (ownerId: string) => void
           </p>
         )}
       </form>
+      <div className="gate-sample">
+        <button type="button" className="button-secondary" onClick={onViewSample}>
+          View the sample
+        </button>
+        <p className="hint">No code needed. Real answers saved from the pipeline, so you can see how it works.</p>
+      </div>
+      <Credit />
     </main>
   );
 }
