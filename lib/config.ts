@@ -16,8 +16,15 @@ export const ANSWER_MAX_TOKENS = 8000;
 export const TOP_K = 8;
 export const RETRIEVAL_POOL = 50;
 export const RERANK_MODEL = "rerank-3";
+
+export const COMPARISON_CHUNKS_PER_SIDE = 6;
+export const COMPARISON_MAX_CHANGED_SECTIONS = 12;
+export const COMPARISON_MAX_SIDE_TOKENS = 1500;
+export const ALIGN_MIN_SIMILARITY = 0.9;
+export const NO_DIFFERENCES_MESSAGE = "No differences found between these documents.";
 export const MAX_QUESTION_CHARS = 2000;
 export const DECLINE_MESSAGE = "This document doesn't cover that.";
+export const COMPARISON_DECLINE_MESSAGE = "Neither document covers that.";
 
 export const RUN_BUDGET_MS = 270_000;
 export const STALE_RUN_MS = 300_000;

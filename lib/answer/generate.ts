@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type Anthropic from "@anthropic-ai/sdk";
 import { BudgetExceededError, reserveAnswer, settleAnswer, type BudgetLimits } from "@/lib/budget/budget";
-import { ANSWER_MAX_TOKENS, ANSWER_MODEL, DECLINE_MESSAGE } from "@/lib/config";
+import { ANSWER_MAX_TOKENS, ANSWER_MODEL, COMPARISON_DECLINE_MESSAGE, DECLINE_MESSAGE } from "@/lib/config";
 import type { Sql } from "@/lib/db/client";
 import type { Embedder } from "@/lib/embedding/voyage";
 import type { Reranker } from "@/lib/retrieval/rerank";
@@ -14,6 +14,20 @@ export interface Citation {
   pageStart: number;
   pageEnd: number;
   citedText: string;
+  documentId?: string;
+  documentTitle?: string;
+}
+
+export interface AnswerSource extends Pick<RetrievedChunk, "id" | "sectionPath" | "pageStart" | "pageEnd"> {
+  documentId?: string;
+  documentTitle?: string;
+}
+
+export interface RetrievedLogEntry {
+  chunkId: string;
+  score: number;
+  rerankScore: number | null;
+  documentId?: string;
 }
 
 export interface AnswerSegment {
@@ -27,7 +41,9 @@ export interface AnswerResult {
   citations: Citation[];
   declined: boolean;
   citationCoverage: number | null;
-  retrieved: { chunkId: string; score: number; rerankScore: number | null }[];
+  retrieved: RetrievedLogEntry[];
+  sectionsChanged?: number;
+  sectionsCovered?: number;
   model: string;
   inputTokens: number;
   outputTokens: number;
@@ -105,7 +121,7 @@ export function citationCoverage(segments: AnswerSegment[]): number | null {
   return cited / total;
 }
 
-export function parseAnswer(message: Anthropic.Message, chunks: RetrievedChunk[]): Pick<AnswerResult, "answer" | "segments" | "citations" | "declined" | "citationCoverage"> {
+export function parseAnswer(message: Anthropic.Message, chunks: AnswerSource[]): Pick<AnswerResult, "answer" | "segments" | "citations" | "declined" | "citationCoverage"> {
   const byId = new Map(chunks.map((c) => [c.id, c]));
   const citations: Citation[] = [];
   const segments: AnswerSegment[] = [];
@@ -129,18 +145,74 @@ export function parseAnswer(message: Anthropic.Message, chunks: RetrievedChunk[]
         pageStart: chunk.pageStart,
         pageEnd: chunk.pageEnd,
         citedText: citation.cited_text,
+        ...(chunk.documentId ? { documentId: chunk.documentId, documentTitle: chunk.documentTitle } : {}),
       });
     }
     segments.push({ text: block.text, citations: indexes });
   }
 
   const answer = segments.map((s) => s.text).join("").trim();
-  const declined = answer === DECLINE_MESSAGE;
+  const declined = answer === DECLINE_MESSAGE || answer === COMPARISON_DECLINE_MESSAGE;
   return { answer, segments, citations, declined, citationCoverage: declined ? null : citationCoverage(segments) };
 }
 
-export async function* answerQuestion(deps: AnswerDeps, documentId: string, question: string): AsyncGenerator<AnswerEvent> {
+export type AnswerSubject = { documentId: string } | { comparisonId: string };
+
+export async function logQuestion(
+  sql: Sql,
+  subject: AnswerSubject,
+  question: string,
+  retrieved: RetrievedLogEntry[],
+  fields: { answer: string | null; citations: Citation[] | null; citationCoverage: number | null; inputTokens: number | null; outputTokens: number | null; latencyMs: number }
+) {
+  const documentId = "documentId" in subject ? subject.documentId : null;
+  const comparisonId = "comparisonId" in subject ? subject.comparisonId : null;
+  await sql`insert into question_logs (id, document_id, comparison_id, question, retrieved, answer, citations, citation_coverage, model, input_tokens, output_tokens, latency_ms)
+      values (${randomUUID()}, ${documentId}, ${comparisonId}, ${question}, (${JSON.stringify(retrieved)}::text)::jsonb, ${fields.answer},
+              (${fields.citations ? JSON.stringify(fields.citations) : null}::text)::jsonb, ${fields.citationCoverage}, ${ANSWER_MODEL},
+              ${fields.inputTokens}, ${fields.outputTokens}, ${fields.latencyMs})`;
+}
+
+export async function* streamAnswer(
+  deps: Pick<AnswerDeps, "sql" | "client" | "now">,
+  input: {
+    subject: AnswerSubject;
+    question: string;
+    request: Anthropic.MessageCreateParamsNonStreaming;
+    sources: AnswerSource[];
+    retrieved: RetrievedLogEntry[];
+    reservation: string;
+    started: number;
+    extra?: Pick<AnswerResult, "sectionsChanged" | "sectionsCovered">;
+  }
+): AsyncGenerator<AnswerEvent> {
   const { sql, client } = deps;
+  const now = deps.now ?? Date.now;
+  const { subject, question, retrieved } = input;
+
+  const stream = client.stream(input.request);
+  for await (const event of stream) {
+    if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
+      yield { type: "text", text: event.delta.text };
+    }
+  }
+  const message = await stream.finalMessage();
+  const { input_tokens: inputTokens, output_tokens: outputTokens } = message.usage;
+  await settleAnswer(sql, input.reservation, inputTokens, outputTokens);
+
+  if (message.stop_reason === "refusal") {
+    await logQuestion(sql, subject, question, retrieved, { answer: null, citations: null, citationCoverage: null, inputTokens, outputTokens, latencyMs: now() - input.started });
+    yield { type: "error", code: "refused", message: "The model declined to answer this question." };
+    return;
+  }
+
+  const parsed = parseAnswer(message, input.sources);
+  const latencyMs = now() - input.started;
+  await logQuestion(sql, subject, question, retrieved, { answer: parsed.answer, citations: parsed.citations, citationCoverage: parsed.citationCoverage, inputTokens, outputTokens, latencyMs });
+  yield { type: "done", result: { ...parsed, ...input.extra, retrieved, model: message.model, inputTokens, outputTokens, latencyMs } };
+}
+
+export async function* answerQuestion(deps: AnswerDeps, documentId: string, question: string): AsyncGenerator<AnswerEvent> {
   const now = deps.now ?? Date.now;
   const started = now();
 
@@ -148,40 +220,20 @@ export async function* answerQuestion(deps: AnswerDeps, documentId: string, ques
   let reservation: string;
   try {
     chunks = await retrieve(deps, documentId, question);
-    reservation = await reserveAnswer(sql, [question, ...chunks.map((c) => c.content)], deps.limits);
+    reservation = await reserveAnswer(deps.sql, [question, ...chunks.map((c) => c.content)], deps.limits);
   } catch (error) {
     if (!(error instanceof BudgetExceededError)) throw error;
     yield { type: "error", code: error.code, message: error.message };
     return;
   }
-  const retrieved = chunks.map((c) => ({ chunkId: c.id, score: c.score, rerankScore: c.rerankScore }));
 
-  const log = (fields: { answer: string | null; citations: Citation[] | null; citationCoverage: number | null; inputTokens: number | null; outputTokens: number | null }) =>
-    sql`insert into question_logs (id, document_id, question, retrieved, answer, citations, citation_coverage, model, input_tokens, output_tokens, latency_ms)
-        values (${randomUUID()}, ${documentId}, ${question}, (${JSON.stringify(retrieved)}::text)::jsonb, ${fields.answer},
-                (${fields.citations ? JSON.stringify(fields.citations) : null}::text)::jsonb, ${fields.citationCoverage}, ${ANSWER_MODEL},
-                ${fields.inputTokens}, ${fields.outputTokens}, ${now() - started})`;
-
-  const stream = client.stream(buildAnswerRequest(question, chunks));
-  for await (const event of stream) {
-    if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
-      yield { type: "text", text: event.delta.text };
-    }
-  }
-  const message = await stream.finalMessage();
-  await settleAnswer(sql, reservation, message.usage.input_tokens, message.usage.output_tokens);
-
-  if (message.stop_reason === "refusal") {
-    await log({ answer: null, citations: null, citationCoverage: null, inputTokens: message.usage.input_tokens, outputTokens: message.usage.output_tokens });
-    yield { type: "error", code: "refused", message: "The model declined to answer this question." };
-    return;
-  }
-
-  const parsed = parseAnswer(message, chunks);
-  const latencyMs = now() - started;
-  await log({ answer: parsed.answer, citations: parsed.citations, citationCoverage: parsed.citationCoverage, inputTokens: message.usage.input_tokens, outputTokens: message.usage.output_tokens });
-  yield {
-    type: "done",
-    result: { ...parsed, retrieved, model: message.model, inputTokens: message.usage.input_tokens, outputTokens: message.usage.output_tokens, latencyMs },
-  };
+  yield* streamAnswer(deps, {
+    subject: { documentId },
+    question,
+    request: buildAnswerRequest(question, chunks),
+    sources: chunks,
+    retrieved: chunks.map((c) => ({ chunkId: c.id, score: c.score, rerankScore: c.rerankScore })),
+    reservation,
+    started,
+  });
 }

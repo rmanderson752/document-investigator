@@ -22,7 +22,7 @@ const NUMBERED_HEADING = /^(\d+(\.\d+)*\.?|[A-Z]\.\d+(\.\d+)*\.?|Appendix [A-Z]\
 const LEADING_NUMBER = /^\s*(Appendix\s+[A-Z]\.?|Chapter\s+\d+\.?|Part\s+[IVXLC]+\.?|[A-Z]\.\d+(\.\d+)*\.?|\d+(\.\d+)*\.?)\s+/i;
 
 const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
-const headingKey = (s: string) => normalize(s.replace(LEADING_NUMBER, ""));
+export const headingKey = (s: string) => normalize(s.replace(LEADING_NUMBER, ""));
 
 export function removeRepeatedEdgeLines(pages: Line[][]): Line[] {
   const keyOf = (l: Line) => `${Math.round(l.y)}|${l.text.replace(/\d+/g, "#").slice(0, 70)}`;
