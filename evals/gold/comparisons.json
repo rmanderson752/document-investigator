@@ -1,0 +1,386 @@
+{
+  "edits": {
+    "attention": {
+      "replace": [
+        {
+          "find": "stack of N = 6 identical layers",
+          "replace": "stack of N = 12 identical layers"
+        },
+        {
+          "find": "h = 8",
+          "replace": "h = 16"
+        },
+        {
+          "find": "df f = 2048",
+          "replace": "df f = 4096"
+        },
+        {
+          "find": "warmup_steps = 4000",
+          "replace": "warmup_steps = 8000"
+        },
+        {
+          "find": "We used the Adam optimizer",
+          "replace": "We used the RMSProp optimizer"
+        },
+        {
+          "find": "beam size of 4",
+          "replace": "beam size of 6"
+        },
+        {
+          "find": "BLEU score of 28.4",
+          "replace": "BLEU score of 31.2"
+        }
+      ],
+      "removeSections": [
+        [
+          "Results",
+          "English Constituency Parsing"
+        ],
+        [
+          "Model Architecture",
+          "Positional Encoding"
+        ],
+        [
+          "Training",
+          "Regularization"
+        ]
+      ],
+      "removeChunksContaining": []
+    },
+    "postgres": {
+      "replace": [
+        {
+          "find": "5432 by default",
+          "replace": "6543 by default"
+        },
+        {
+          "find": "typically 128 megabytes (128MB)",
+          "replace": "typically 256 megabytes (256MB)"
+        },
+        {
+          "find": "four megabytes (4MB)",
+          "replace": "eight megabytes (8MB)"
+        },
+        {
+          "find": "The default is five minutes (5min)",
+          "replace": "The default is ten minutes (10min)"
+        },
+        {
+          "find": "non-sequentially-fetched disk page. The default is 4.0",
+          "replace": "non-sequentially-fetched disk page. The default is 2.0"
+        },
+        {
+          "find": "Read Committed is the default isolation level in PostgreSQL",
+          "replace": "Serializable is the default isolation level in PostgreSQL"
+        },
+        {
+          "find": "default is scram-sha-256",
+          "replace": "default is md5"
+        },
+        {
+          "find": "The default is 3 seconds",
+          "replace": "The default is 5 seconds"
+        }
+      ],
+      "removeSections": [],
+      "removeChunksContaining": [
+        "Sets the default statistics target for table columns",
+        "Specifies the maximum number of autovacuum processes"
+      ]
+    }
+  },
+  "questions": [
+    {
+      "id": "c01",
+      "goldId": "a01",
+      "kind": "changed",
+      "base": [
+        "6",
+        "six"
+      ],
+      "target": [
+        "12",
+        "twelve"
+      ]
+    },
+    {
+      "id": "c02",
+      "goldId": "a03",
+      "kind": "changed",
+      "base": [
+        "8",
+        "eight"
+      ],
+      "target": [
+        "16",
+        "sixteen"
+      ]
+    },
+    {
+      "id": "c03",
+      "goldId": "a04",
+      "kind": "changed",
+      "base": [
+        "2048"
+      ],
+      "target": [
+        "4096"
+      ]
+    },
+    {
+      "id": "c04",
+      "goldId": "a05",
+      "kind": "changed",
+      "base": [
+        "4000",
+        "4,000",
+        "four thousand"
+      ],
+      "target": [
+        "8000",
+        "8,000",
+        "eight thousand"
+      ]
+    },
+    {
+      "id": "c05",
+      "goldId": "a06",
+      "kind": "changed",
+      "base": [
+        "Adam"
+      ],
+      "target": [
+        "RMSProp"
+      ]
+    },
+    {
+      "id": "c06",
+      "goldId": "a16",
+      "kind": "changed",
+      "base": [
+        "4",
+        "four"
+      ],
+      "target": [
+        "6",
+        "six"
+      ]
+    },
+    {
+      "id": "c07",
+      "goldId": "a15",
+      "kind": "changed",
+      "base": [
+        "28.4"
+      ],
+      "target": [
+        "31.2"
+      ]
+    },
+    {
+      "id": "c08",
+      "goldId": "m01",
+      "kind": "changed",
+      "base": [
+        "5432"
+      ],
+      "target": [
+        "6543"
+      ]
+    },
+    {
+      "id": "c09",
+      "goldId": "m03",
+      "kind": "changed",
+      "base": [
+        "128"
+      ],
+      "target": [
+        "256"
+      ]
+    },
+    {
+      "id": "c10",
+      "goldId": "m04",
+      "kind": "changed",
+      "base": [
+        "4MB",
+        "4 MB",
+        "four megabytes"
+      ],
+      "target": [
+        "8MB",
+        "8 MB",
+        "eight megabytes"
+      ]
+    },
+    {
+      "id": "c11",
+      "goldId": "m06",
+      "kind": "changed",
+      "base": [
+        "5min",
+        "five minutes",
+        "5 minutes"
+      ],
+      "target": [
+        "10min",
+        "ten minutes",
+        "10 minutes"
+      ]
+    },
+    {
+      "id": "c12",
+      "goldId": "m08",
+      "kind": "changed",
+      "base": [
+        "4.0"
+      ],
+      "target": [
+        "2.0"
+      ]
+    },
+    {
+      "id": "c13",
+      "goldId": "m09",
+      "kind": "changed",
+      "base": [
+        "Read Committed"
+      ],
+      "target": [
+        "Serializable"
+      ]
+    },
+    {
+      "id": "c14",
+      "goldId": "m14",
+      "kind": "changed",
+      "base": [
+        "scram-sha-256"
+      ],
+      "target": [
+        "md5"
+      ]
+    },
+    {
+      "id": "c15",
+      "goldId": "m18",
+      "kind": "changed",
+      "base": [
+        "3 seconds",
+        "three seconds",
+        "3 s"
+      ],
+      "target": [
+        "5 seconds",
+        "five seconds",
+        "5 s"
+      ]
+    },
+    {
+      "id": "s01",
+      "goldId": "a02",
+      "kind": "agree"
+    },
+    {
+      "id": "s02",
+      "doc": "attention",
+      "kind": "agree",
+      "question": "What hardware were the models trained on?",
+      "passage": "8 NVIDIA P100 GPUs",
+      "facts": [
+        "P100"
+      ]
+    },
+    {
+      "id": "s03",
+      "goldId": "m02",
+      "kind": "agree"
+    },
+    {
+      "id": "s04",
+      "goldId": "m07",
+      "kind": "agree"
+    },
+    {
+      "id": "s05",
+      "goldId": "m12",
+      "kind": "agree"
+    },
+    {
+      "id": "s06",
+      "goldId": "m13",
+      "kind": "agree"
+    },
+    {
+      "id": "s07",
+      "goldId": "m19",
+      "kind": "agree"
+    },
+    {
+      "id": "s08",
+      "goldId": "m29",
+      "kind": "agree"
+    },
+    {
+      "id": "o01",
+      "doc": "attention",
+      "kind": "one-sided",
+      "question": "What dataset was used for the English constituency parsing experiment?",
+      "passage": "Wall Street Journal",
+      "facts": [
+        "Wall Street Journal",
+        "WSJ"
+      ]
+    },
+    {
+      "id": "o02",
+      "doc": "attention",
+      "kind": "one-sided",
+      "question": "Which functions does the model use for its positional encodings?",
+      "passage": "sine and cosine functions",
+      "facts": [
+        "sine"
+      ]
+    },
+    {
+      "id": "o03",
+      "goldId": "a08",
+      "kind": "one-sided"
+    },
+    {
+      "id": "o04",
+      "goldId": "m22",
+      "kind": "one-sided"
+    },
+    {
+      "id": "o05",
+      "goldId": "m21",
+      "kind": "one-sided"
+    },
+    {
+      "id": "n01",
+      "doc": "attention",
+      "kind": "absent",
+      "question": "What does the paper say about Kubernetes cluster autoscaling?"
+    },
+    {
+      "id": "n02",
+      "doc": "attention",
+      "kind": "absent",
+      "question": "What was the company's revenue in the third quarter?"
+    },
+    {
+      "id": "n03",
+      "doc": "postgres",
+      "kind": "absent",
+      "question": "What is the recommended sourdough starter hydration?"
+    },
+    {
+      "id": "n04",
+      "doc": "postgres",
+      "kind": "absent",
+      "question": "Who won the 2018 FIFA World Cup?"
+    }
+  ]
+}

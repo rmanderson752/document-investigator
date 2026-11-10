@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { citationChecks, cosine, goldRank, isDecline, missingRequiredFacts, recallAtK, scoreGap, unsupportedFacts, type RankedChunk } from "@/evals/metrics";
+import { uncitedDocuments, type AnswerView } from "@/app/components/types";
+import { alignmentScores, citationChecks, claimsDifference, cosine, goldRank, hasFact, isDecline, missingRequiredFacts, recallAtK, scoreGap, unsupportedFacts, saysOneSided, saysTheyAgree, sideChecks, type RankedChunk } from "@/evals/metrics";
 
 const chunk = (id: string, content: string, score: number): RankedChunk => ({ id, content, pageStart: 1, pageEnd: 1, score });
 const passage = { page: 1, passage: "the TCP port  is\n5432" };
@@ -78,4 +79,68 @@ test("a decline needs the exact sentence and no citations", () => {
   expect(isDecline("This document doesn't cover that.", [])).toBe(true);
   expect(isDecline("This document doesn't cover that.", [{}])).toBe(false);
   expect(isDecline("I don't think so.", [])).toBe(false);
+});
+
+describe("comparison", () => {
+  test("a number only matches as a whole number", () => {
+    expect(hasFact("uses 16 heads", "6")).toBe(false);
+    expect(hasFact("a size of 512", "12")).toBe(false);
+    expect(hasFact("N = 6 layers", "6")).toBe(true);
+    expect(hasFact("typically 128MB", "128")).toBe(true);
+    expect(hasFact("The Default is 4.0.", "4.0")).toBe(true);
+  });
+
+  test("alignment scores count wrong labels and false flags", () => {
+    const expected = new Map([["a", "modified"], ["b", "removed"], ["c", "added"]]);
+    const scores = alignmentScores(expected, [
+      { key: "a", change: "modified" },
+      { key: "b", change: "modified" },
+      { key: "d", change: "modified" },
+      { key: "e", change: "unchanged" },
+    ]);
+    expect(scores).toMatchObject({ expected: 3, flagged: 3, correct: 1, falseFlags: 1 });
+    expect(scores.precision).toBeCloseTo(1 / 3);
+    expect(scores.recall).toBeCloseTo(1 / 3);
+  });
+
+  test("no flags on identical documents has no precision to report", () => {
+    expect(alignmentScores(new Map(), [{ key: "a", change: "unchanged" }])).toMatchObject({ flagged: 0, falseFlags: 0, precision: null, recall: null });
+  });
+
+  test("a side's fact must be in the answer and in that side's own citations", () => {
+    const citations = [{ documentId: "old", citedText: "The port is 5432." }, { documentId: "new", citedText: "The port is 6000." }];
+    expect(sideChecks("It was 5432 and is now 6000.", citations, "old", ["5432"])).toEqual({ cited: true, inAnswer: true, grounded: true });
+    expect(sideChecks("It is now 6000.", citations, "old", ["6000"])).toEqual({ cited: true, inAnswer: true, grounded: false });
+    expect(sideChecks("It is 5432.", [citations[0]], "new", ["6000"])).toEqual({ cited: false, inAnswer: false, grounded: false });
+  });
+
+  test("the wording checks read differences, agreement and one-sided answers", () => {
+    expect(claimsDifference("The newer version differs from the older one.")).toBe(true);
+    expect(claimsDifference("There is no difference between them.")).toBe(false);
+    expect(saysTheyAgree("Both documents say 512.")).toBe(true);
+    expect(saysTheyAgree("The older says 512.")).toBe(false);
+    expect(saysOneSided("Only the older version covers this.")).toBe(true);
+    expect(saysOneSided("The older says 512.")).toBe(false);
+  });
+});
+
+describe("uncited document warning", () => {
+  const documents = [{ id: "old", title: "v1.pdf" }, { id: "new", title: "v2.pdf" }];
+  const cite = (documentId: string) => ({ chunkId: "c", sectionPath: [], pageStart: 1, pageEnd: 1, citedText: "t", documentId });
+  const answer = (overrides: Partial<AnswerView>): AnswerView => ({ segments: [], citations: [], declined: false, citationCoverage: 1, ...overrides });
+
+  test("names the document with no citation", () => {
+    expect(uncitedDocuments(answer({ citations: [cite("old")] }), documents)).toEqual([documents[1]]);
+  });
+
+  test("stays quiet when both documents are cited", () => {
+    expect(uncitedDocuments(answer({ citations: [cite("old"), cite("new")] }), documents)).toEqual([]);
+  });
+
+  test("stays quiet for declines, answers with no sources, identical documents and single-document answers", () => {
+    expect(uncitedDocuments(answer({ declined: true }), documents)).toEqual([]);
+    expect(uncitedDocuments(answer({ citations: [] }), documents)).toEqual([]);
+    expect(uncitedDocuments(answer({ sectionsChanged: 0, citations: [cite("old")] }), documents)).toEqual([]);
+    expect(uncitedDocuments(answer({ citations: [cite("old")] }), [])).toEqual([]);
+  });
 });

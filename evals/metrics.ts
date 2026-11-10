@@ -1,4 +1,4 @@
-import { DECLINE_MESSAGE } from "@/lib/config";
+import { COMPARISON_DECLINE_MESSAGE, DECLINE_MESSAGE } from "@/lib/config";
 
 export interface GoldLocation {
   page: number;
@@ -86,7 +86,42 @@ export function citationChecks(citations: CitationLike[], retrievedIds: string[]
   return { hasCitation, allFromRetrieved, inGoldPages };
 }
 
-export const isDecline = (answer: string, citations: unknown[]) => answer.trim() === DECLINE_MESSAGE && citations.length === 0;
+export const isDecline = (answer: string, citations: unknown[]) => [DECLINE_MESSAGE, COMPARISON_DECLINE_MESSAGE].includes(answer.trim()) && citations.length === 0;
+
+export function hasFact(text: string, fact: string): boolean {
+  const escaped = normalizeText(fact).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?<![\\d.])${escaped}(?!\\d)`).test(normalizeText(text));
+}
+
+export function alignmentScores(expected: Map<string, string>, actual: { key: string; change: string }[]) {
+  const flagged = actual.filter((row) => row.change !== "unchanged");
+  const correct = flagged.filter((row) => expected.get(row.key) === row.change).length;
+  return {
+    expected: expected.size,
+    flagged: flagged.length,
+    correct,
+    falseFlags: flagged.filter((row) => !expected.has(row.key)).length,
+    precision: flagged.length ? correct / flagged.length : null,
+    recall: expected.size ? correct / expected.size : null,
+  };
+}
+
+export interface SideCitation {
+  documentId?: string;
+  citedText: string;
+}
+
+export function sideChecks(answer: string, citations: SideCitation[], documentId: string, facts: string[]) {
+  const cited = citations.filter((c) => c.documentId === documentId);
+  const citedText = cited.map((c) => c.citedText).join("\n");
+  return { cited: cited.length > 0, inAnswer: facts.some((fact) => hasFact(answer, fact)), grounded: facts.some((fact) => hasFact(citedText, fact)) };
+}
+
+export const claimsDifference = (answer: string) => /\b(differ|differs|different|difference|contradicts?|contradiction|conflicts?|changed|whereas|in contrast)\b/i.test(answer) && !/\bno (difference|contradiction|conflict|change)/i.test(answer);
+
+export const saysTheyAgree = (answer: string) => /\b(agree|agrees|both|same|identical|consistent|no (difference|contradiction|conflict|change))/i.test(answer);
+
+export const saysOneSided = (answer: string) => /\b(only|does(n't| not)|do(n't| not)|not (cover|address|mention)|no passages?|absent|missing)\b/i.test(answer);
 
 export const mean = (values: number[]) => (values.length ? values.reduce((sum, v) => sum + v, 0) / values.length : null);
 

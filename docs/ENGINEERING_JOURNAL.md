@@ -248,11 +248,85 @@ It measures how much text is cited, not whether a claim is true. A paraphrase fo
 
 ---
 
-## 10. Where things stand
+## 10. Comparing two documents
 
-**Done:** every MVP 1 step runs on the live site, with 129 automated tests passing at last run.
+*Built 2026-11-07. Deployed 2026-11-08, after migration 004 was applied to Neon, together with the light redesign. A live smoke test with real answers is still pending.*
+
+The goal: link two uploaded documents and ask what differs, what contradicts and what changed between versions. The project owner chose to build both approaches the engineer laid out. The engineer picked the defaults: two link types, contradictions judged per topic, and Haiku for answers.
+
+### Ask about both: search each document separately
+
+- **Problem:** pooling both documents into one search lets the longer or closer-worded one take every top slot. The model then only sees one side, and can't say they differ.
+- **Decision:** run the normal search on each document in parallel and keep the top 6 from each, so the model always gets both sides. Each passage's title names its document and whether it's the older or newer version. The prompt allows a contradiction only when both sides are cited, and says to report a topic one document doesn't cover rather than call it a conflict.
+- **Alternatives:** one pooled search, which is simpler but can silently drop a side. Asking the model to compare whole documents, which doesn't fit large documents in the context window and costs far more.
+- **Tradeoffs:** two embeddings and two reranks per question, and roughly 12 passages instead of 8. If either search fails, the user gets an error instead of a one-sided answer that looks complete.
+- **Engineering lesson:** retrieval quotas are a fairness rule. Ranking finds what's most similar, not what's balanced. When an answer needs evidence from several sources, reserve slots per source.
+
+### What changed: match sections first, with no model
+
+- **Problem:** "what changed?" isn't a search query. The changes can be anywhere, and sending two full manuals to a model is too expensive.
+- **Decision:** a background job matches sections by title, ignoring section numbers. It matches leftover sections by the cosine similarity of their mean chunk vectors, starting at 0.9. Anything left over is marked added or removed. Only changed sections are stored with their text. A question sends just the lines unique to each side, at most 12 sections, picked by the reranker when there are more. Identical documents get a fixed "no differences" reply with no model call.
+- **Alternatives:** a line-by-line diff of full text, which breaks when a page layout shifts. A model call per section pair, which is accurate but costly on a 3,329-page manual.
+- **Tradeoffs:** linking is free and fast, but a heavily rewritten section can fall below the threshold and show as removed plus added. The answer says how many changed sections it covered out of the total, so users know when to narrow the question.
+- **Engineering lesson:** do the deterministic part deterministically. Matching titles and comparing text is cheap and checkable. The model is only for summarizing differences that are already known.
+
+**Schema:** `comparisons` and `comparison_sections`, both deleted along with either document. `question_logs` now records either a document or a comparison, enforced by a check constraint.
+
+**Plan deviation, fixed:** the first version of the job used each section's first chunk vector instead of the mean. An edit at the start of a section would have changed its whole vector, so it now uses the mean.
+
+**Verification:**
+- 20 integration tests cover ownership, duplicate and self links, cascade delete, stale and failed jobs, a one-sided topic, one side's search failing, the spending limit, truncation and reranker fallback. 5 unit tests cover the eval checks.
+- Free alignment eval on copies of the test documents:
+
+  | Document | Pair | Sections | Expected flags | Flagged | False flags | Precision | Recall | Time |
+  |---|---|---|---|---|---|---|---|---|
+  | Attention | Identical copy | 22 | 0 | 0 | 0 | n/a | n/a | 11 ms |
+  | Attention | Seeded edits, 2 renames | 25 | 9 | 9 | 0 | 1.000 | 1.000 | 12 ms |
+  | PostgreSQL | Identical copy | 3,969 | 0 | 0 | 0 | n/a | n/a | 261 ms |
+  | PostgreSQL | Seeded edits, 51 renames | 3,989 | 160 | 160 | 0 | 1.000 | 1.000 | 866 ms |
+
+- **What that table doesn't prove:** the copies reuse their source embeddings, so a renamed section's vector is identical. The 0.9 threshold hasn't been tested on a real rewrite, and that needs a real version pair, such as Attention v1 and v7. Times are from a local database, not Neon.
+- **Answer eval, 2026-11-08, Haiku, 32 questions, no LLM judge:**
+
+  | Check | Result |
+  |---|---|
+  | Changed fact, Ask about both: both values stated and each grounded in its own document | 13/15 |
+  | Changed fact, What changed: same check | 13/15 |
+  | Unchanged topic: cites both, says they agree, claims no difference | 7/8 |
+  | Topic removed from one side: answers from the older, says the newer lacks it | 5/5 |
+  | Topic in neither: exact decline with no citations | 4/4 |
+  | Mean citation coverage | 0.333 |
+
+  Reading every failure by hand: the one real, repeated problem is a value stated with no citation to its own document (c08 and c10 in Ask about both, and c04 and c06 in What changed). The agreement miss is a correct answer that mentions differences "in other details", which tripped the wording check. On c08 the model also noticed that the seeded copy still says 5432 on other pages, which is true of the copy.
+
+- **Fixes made after the first run, disclosed:** comparisons now decline with their own sentence, "Neither document covers that.", because the single-document wording ("This document…") led the model to paraphrase it, and the app missed the decline. One question (o06) was dropped because its "removed" topic still appeared elsewhere in the edited copy. c04 now also accepts "four thousand" and "eight thousand", which are equivalent wordings.
+- **Guard added for the uncited side:** prompting already says to cite every fact, and the model still skipped it 4 times in 30 answers. So the page now checks which documents the citations come from. If a comparison answer has sources but none from one document, it shows: "No passage from [document] is cited, so anything this answer says about it isn't backed by a source." The check runs in the browser, costs nothing, and doesn't change the answer. It only stops a reader from assuming both sides were checked. It's quiet for declines, for answers with no sources (which already get a warning), and for identical documents. Unit tests cover these cases, and it was checked in the browser with stubbed answers.
+- **Not verified:** the threshold on a real version pair, the browser flow with real answers, and a real multi-file upload.
+
+**Interview explanation:** "Comparison uses two routes. For a topic question, I search each document separately so neither side gets crowded out, and the model can only claim a contradiction when it cites both. For 'what changed', I align sections without a model, by title first and then by vector similarity, and store the diffs. The model only summarizes what's known to differ, which keeps a 3,000-page comparison under a second to link and cheap to ask."
+
+---
+
+### A read-only sample for visitors without a code
+
+*Decided by the project owner on 2026-11-10, after weighing it against a live read-only account.*
+
+- **Problem:** the site's audience is hiring managers and technical reviewers. Without the access code, they only saw a sign-in screen.
+- **Decision:** a "View the sample" button on the sign-in page opens the real interface, loaded from a saved snapshot, [sample-data.json](../app/components/sample-data.json). It holds 3 documents, a v1-vs-v7 comparison of the Attention paper, and 9 real answers. Asking, uploading, comparing and deleting stay locked behind the code.
+- **How the snapshot is made:** [scripts/build-sample.ts](../scripts/build-sample.ts) runs the questions through the real code and models from the development machine against the local database, then saves the results. Answers are cached by question, so re-running it only pays for new or changed questions.
+- **Alternatives:** a live read-only account in the database. It's more "live", but signed-out visitors could read through the API, and question logs don't store the answer pieces that place the citation markers.
+- **Tradeoffs:** no new endpoints, no signed-out database access, and no cost per visitor. The snapshot goes stale until the script is re-run, so the page shows the recording date and model.
+- **Findings while building it:**
+  - v1 and v7 differ in 21 of 22 sections, mostly because references were renumbered throughout ([12] became [13], [34] became [38]). Section matching works correctly, but it doesn't separate a renumbered reference from a real change.
+  - The "What changed" prompt let the model see source IDs ending in `:base` and `:target`, and it repeated those words. The IDs are now `:1` and `:2`.
+  - Answers using `**bold**` showed raw asterisks. The answer view now renders bold text, which also fixes it for live answers.
+
+## 11. Where things stand
+
+**Done:** every MVP 1 step runs on the live site. Document comparison is built and tested locally, with 246 automated tests passing (57 unit, 189 integration) at last run.
 
 **Open:**
+- Run the paid comparison answer eval, test the alignment threshold on a real version pair, then migrate Neon and deploy comparison.
 - Add real questions to the gold set, which still holds one real question, not yet labeled, plus the engineer's drafts.
 - Investigate the live answer with neither citations nor a decline.
 - Reduce uncited text, possibly with a stronger answer model.
